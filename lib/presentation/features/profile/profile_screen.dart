@@ -39,7 +39,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
         _AccountCard(
           account: account,
@@ -115,6 +115,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onTap: () => _showBadgeDetails(context, badge),
             );
           },
+        ),
+        const SizedBox(height: 20),
+        Center(
+          child: Text(
+            'Juego 100% offline · Guardado local automático',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: Theme.of(context).extension<NonaColors>()!.lockedContent,
+            ),
+          ),
         ),
       ],
     );
@@ -276,13 +286,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _showBadgeDetails(BuildContext context, BadgeProgress badge) {
+    final scheme = Theme.of(context).colorScheme;
     final nona = Theme.of(context).extension<NonaColors>()!;
+    final ratio = badge.definition.target <= 0
+        ? 0.0
+        : (badge.progress / badge.definition.target).clamp(0.0, 1.0);
+
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -295,7 +310,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         : Icons.lock_outline_rounded,
                     size: 28,
                     color: badge.isUnlocked
-                        ? nona.notesAccent
+                        ? nona.notesAccentText
                         : nona.lockedContent,
                   ),
                   const SizedBox(width: 10),
@@ -305,18 +320,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: Theme.of(ctx).textTheme.headlineSmall,
                     ),
                   ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badge.isUnlocked
+                          ? nona.notesAccentContainer
+                          : scheme.surfaceContainerLow,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      badge.isUnlocked ? 'Desbloqueada' : 'Bloqueada',
+                      style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
+                        color: badge.isUnlocked
+                            ? nona.notesAccentText
+                            : nona.lockedContent,
+                      ),
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              Text(
+                'Criterio de desbloqueo',
+                style: Theme.of(ctx).textTheme.labelMedium?.copyWith(
+                  color: scheme.primary,
+                ),
+              ),
+              const SizedBox(height: 4),
               Text(
                 badge.definition.descriptionEs,
                 style: Theme.of(ctx).textTheme.bodyMedium,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  value: ratio,
+                  minHeight: 7,
+                  color: badge.isUnlocked ? nona.notesAccentText : scheme.primary,
+                  backgroundColor: scheme.surfaceContainerLow,
+                ),
+              ),
+              const SizedBox(height: 8),
               Text(
                 'Progreso: ${badge.progress} / ${badge.definition.target}',
                 style: NonaTypography.tabularData(
-                  color: Theme.of(ctx).colorScheme.primary,
+                  color: badge.isUnlocked
+                      ? nona.notesAccentText
+                      : scheme.primary,
                   fontSize: 14,
                 ),
               ),
@@ -516,7 +570,7 @@ class _LevelAndXpCard extends StatelessWidget {
                   child: Text(
                     'Racha $loginStreak d',
                     style: NonaTypography.tabularData(
-                      color: nona.notesAccent,
+                      color: nona.notesAccentText,
                       fontSize: 12,
                     ),
                   ),
@@ -656,7 +710,7 @@ class _BadgeGridTile extends StatelessWidget {
     final Color fg;
     if (unlocked) {
       bg = nona.notesAccentContainer;
-      fg = nona.notesAccent;
+      fg = nona.notesAccentText;
     } else if (inProgress) {
       bg = scheme.surfaceContainerLow;
       fg = scheme.primary;
@@ -673,9 +727,9 @@ class _BadgeGridTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: unlocked ? nona.notesAccent : scheme.outlineVariant,
-          ),
+          border: unlocked
+              ? Border.all(color: nona.notesAccent, width: 1.5)
+              : null,
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -696,7 +750,7 @@ class _BadgeGridTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: unlocked ? nona.notesAccent : scheme.onSurface,
+                color: unlocked ? nona.notesAccentText : scheme.onSurface,
                 fontSize: 11,
               ),
             ),

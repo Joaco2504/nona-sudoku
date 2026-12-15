@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../data/models/app_preferences.dart';
 import '../../../domain/models/badge_definition.dart';
 import '../../../domain/models/progression_models.dart';
+import '../../../domain/models/sudoku_board.dart';
 import '../../../domain/models/sudoku_game_state.dart';
 import '../../../domain/models/sudoku_hint.dart';
 import '../../../domain/models/sudoku_move.dart';
@@ -121,6 +122,44 @@ class GameViewModel extends ChangeNotifier {
     if (preferences.hapticsEnabled) {
       unawaited(HapticFeedback.selectionClick());
     }
+    notifyListeners();
+  }
+
+  /// Alterna entre Celda primero y Dígito primero en sincronía con Configuración.
+  Future<void> toggleInputMode() async {
+    if (_state.status != GameStatus.inProgress || _isPaused) return;
+    final nextMode = preferences.isDigitFirst ? 'cell_first' : 'digit_first';
+    if (nextMode == 'cell_first') {
+      _lockedDigit = null;
+    }
+    await controller.savePreferences(preferences.copyWith(inputMode: nextMode));
+  }
+
+  /// Reinicia el tablero actual desde sus fijos iniciales.
+  Future<void> restartGame() async {
+    _timer?.cancel();
+    final freshBoard = SudokuBoard.fromStrings(
+      puzzleGrid: _state.board.puzzleGrid,
+      solutionGrid: _state.board.solutionGrid,
+    );
+    _state = SudokuGameState(
+      mode: _state.mode,
+      difficulty: _state.difficulty,
+      board: freshBoard,
+      config: _state.config,
+      challengeDate: _state.challengeDate,
+    );
+    _selectedCellIndex = null;
+    _lockedDigit = null;
+    _notesMode = false;
+    _isPaused = false;
+    _activeHint = null;
+    _errorCellIndex = null;
+    _comboCellIndices = const <int>[];
+    _victoryOutcome = null;
+    await _persistCurrent();
+    await controller.refreshAll();
+    _startTimerIfActive();
     notifyListeners();
   }
 

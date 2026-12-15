@@ -8,8 +8,8 @@ import '../../../../domain/models/sudoku_hint.dart';
 import '../../../core/theme/nona_colors.dart';
 import '../../../core/theme/nona_typography.dart';
 
-/// Grilla 9x9 "Pizarra de Estudio" con notas 3x3 posicionales, Foco de Lente Lógica
-/// implícito, sacudida ante errores y onda escalonada de 180 ms en combos.
+/// Grilla 9x9 "Pizarra de Estudio" con líneas internas 0.75 dp, bloques 2 dp,
+/// notas 3x3 estrictas, foco en 3 niveles y animaciones recalibradas.
 class SudokuGridWidget extends StatefulWidget {
   const SudokuGridWidget({
     super.key,
@@ -54,11 +54,11 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
     super.initState();
     _shakeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 240),
+      duration: const Duration(milliseconds: 380),
     );
     _comboController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 180),
+      duration: const Duration(milliseconds: 550),
     );
   }
 
@@ -123,8 +123,8 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
         child: LayoutBuilder(
           builder: (context, constraints) {
             final cellExtent = constraints.maxWidth / 9;
-            final digitFontSize = (cellExtent * 0.56).clamp(15.0, 26.0);
-            final noteFontSize = (cellExtent * 0.23).clamp(7.5, 11.5);
+            final digitFontSize = (cellExtent * 0.58).clamp(14.0, 32.0);
+            final noteFontSize = (cellExtent * 0.25).clamp(7.0, 14.0);
 
             return Column(
               children: List.generate(9, (row) {
@@ -152,13 +152,14 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
                           !cell.isGiven &&
                           cell.value != 0 &&
                           cell.value != widget.board.solutionAt(index);
-                      final isErrorCell = isConflict || isWrongVsSolution;
+                      final isLogicalErrorOnly =
+                          isWrongVsSolution && !isConflict;
                       final isHintTarget =
                           widget.activeHint?.cellIndex == index;
                       final isHintSupport = hintSupportSet.contains(index);
 
                       Color bg = nona.boardBackground;
-                      if (isErrorCell) {
+                      if (isConflict) {
                         bg = scheme.errorContainer;
                       } else if (isSelected) {
                         bg = widget.notesMode
@@ -175,7 +176,7 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
                       }
 
                       final Color textColor;
-                      if (isErrorCell) {
+                      if (isConflict) {
                         textColor = scheme.error;
                       } else if (cell.isGiven) {
                         textColor = nona.givenDigit;
@@ -184,9 +185,13 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
                       }
 
                       final rightBorderWidth =
-                          (col == 2 || col == 5) ? 2.0 : (col == 8 ? 0.0 : 1.0);
+                          (col == 2 || col == 5)
+                              ? 2.0
+                              : (col == 8 ? 0.0 : 0.75);
                       final bottomBorderWidth =
-                          (row == 2 || row == 5) ? 2.0 : (row == 8 ? 0.0 : 1.0);
+                          (row == 2 || row == 5)
+                              ? 2.0
+                              : (row == 8 ? 0.0 : 0.75);
 
                       final rightBorderColor =
                           (col == 2 || col == 5)
@@ -219,23 +224,23 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
                               if (isShakingTarget &&
                                   _shakeController.isAnimating) {
                                 final t = _shakeController.value;
-                                dx = math.sin(t * math.pi * 4) * (1 - t) * 5.0;
+                                dx = math.sin(t * math.pi * 6) * (1 - t) * 7.5;
                               }
 
                               var comboOverlayAlpha = 0.0;
+                              var comboScale = 1.0;
                               if (isComboTarget &&
                                   _comboController.isAnimating &&
                                   comboOrder >= 0) {
-                                final start = (comboOrder /
-                                        math.max(widget.comboCellIndices.length, 1)) *
-                                    0.45;
-                                final end = (start + 0.55).clamp(0.0, 1.0);
+                                final elapsedMs = _comboController.value * 550.0;
+                                final startMs =
+                                    (comboOrder * 45.0).clamp(0.0, 360.0);
                                 final localT =
-                                    ((_comboController.value - start) /
-                                            math.max(end - start, 0.01))
+                                    ((elapsedMs - startMs) / 190.0)
                                         .clamp(0.0, 1.0);
-                                comboOverlayAlpha =
-                                    math.sin(localT * math.pi) * 0.28;
+                                final pulse = math.sin(localT * math.pi);
+                                comboOverlayAlpha = pulse * 0.42;
+                                comboScale = 1.0 + (pulse * 0.14);
                               }
 
                               return Transform.translate(
@@ -243,7 +248,7 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
                                 child: AnimatedContainer(
                                   duration: disableAnimations
                                       ? Duration.zero
-                                      : const Duration(milliseconds: 140),
+                                      : const Duration(milliseconds: 220),
                                   curve: Curves.easeOutCubic,
                                   decoration: BoxDecoration(
                                     color: comboOverlayAlpha > 0
@@ -283,7 +288,26 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
                                             ),
                                           ),
                                         ),
-                                      child!,
+                                      if (comboScale != 1.0)
+                                        Transform.scale(
+                                          scale: comboScale,
+                                          child: child,
+                                        )
+                                      else
+                                        child!,
+                                      if (isLogicalErrorOnly && !widget.isPaused)
+                                        Positioned(
+                                          top: 3,
+                                          right: 3,
+                                          child: Container(
+                                            width: 6.5,
+                                            height: 6.5,
+                                            decoration: BoxDecoration(
+                                              color: scheme.error,
+                                              shape: BoxShape.circle,
+                                            ),
+                                          ),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -300,14 +324,14 @@ class _SudokuGridWidgetState extends State<SudokuGridWidget>
                                             fontSize: digitFontSize,
                                             fontWeight: cell.isGiven
                                                 ? FontWeight.w700
-                                                : FontWeight.w400,
+                                                : FontWeight.w500,
                                           ),
                                         ),
                                       )
                                     : _NotesSubgrid(
                                         notesMask: cell.notesMask,
                                         color: widget.notesMode
-                                            ? nona.notesAccent
+                                            ? nona.notesAccentText
                                             : nona.notesDigit,
                                         fontSize: noteFontSize,
                                       )),
@@ -342,7 +366,7 @@ class _NotesSubgrid extends StatelessWidget {
     if (notesMask == 0) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.all(1.5),
+      padding: const EdgeInsets.all(2),
       child: Column(
         children: List.generate(3, (r) {
           return Expanded(
@@ -353,11 +377,15 @@ class _NotesSubgrid extends StatelessWidget {
                 return Expanded(
                   child: Center(
                     child: active
-                        ? Text(
-                            '$digit',
-                            style: NonaTypography.boardNote(
-                              color: color,
-                              fontSize: fontSize,
+                        ? FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '$digit',
+                              textScaler: TextScaler.noScaling,
+                              style: NonaTypography.boardNote(
+                                color: color,
+                                fontSize: fontSize,
+                              ),
                             ),
                           )
                         : const SizedBox.shrink(),

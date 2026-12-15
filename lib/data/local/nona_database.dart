@@ -257,6 +257,24 @@ class NonaDatabase extends _$NonaDatabase {
     return into(localSavedGames).insertOnConflictUpdate(entry);
   }
 
+  Future<bool> hasZeroMistakeWinForDifficulty(
+    String scope,
+    String difficulty,
+  ) async {
+    final row =
+        await (select(localSavedGames)
+              ..where(
+                (t) =>
+                    t.accountScope.equals(scope) &
+                    t.difficulty.equals(difficulty) &
+                    t.status.equals('won') &
+                    t.mistakesCount.equals(0),
+              )
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
   // --- Desafíos diarios ---
 
   Future<List<LocalDailyCompletion>> getDailyCompletionsForScope(String scope) {

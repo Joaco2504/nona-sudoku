@@ -80,6 +80,7 @@ class AppController extends ChangeNotifier {
   ActiveBanner? _activeBanner;
   SubscriptionEntitlement _entitlement =
       const SubscriptionEntitlement(tier: 'free');
+  bool _hasZeroMistakeMediumWin = false;
 
   bool get isInitialized => _isInitialized;
   bool get isBusy => _isBusy;
@@ -98,6 +99,14 @@ class AppController extends ChangeNotifier {
   SubscriptionEntitlement get entitlement => _entitlement;
 
   bool get isAdFree => _entitlement.isAdFreeAt(_clock().toUtc());
+  bool get hasZeroMistakeMediumWin => _hasZeroMistakeMediumWin;
+
+  bool isDifficultyUnlocked(SudokuDifficulty difficulty) =>
+      progressionEngine.isDifficultyUnlocked(
+        difficulty,
+        levelProgress.level,
+        hasZeroMistakeMediumWin: _hasZeroMistakeMediumWin,
+      );
 
   SudokuRepository get repository => _repository!;
 
@@ -191,6 +200,18 @@ class AppController extends ChangeNotifier {
     _badges = await db.getBadgesForScope(scope);
     _dailyCompletions = await db.getDailyCompletionsForScope(scope);
     _activeGame = await repo.loadActiveGameState();
+
+    final mediumPerfectWins = _stats
+        .where(
+          (s) => s.difficulty == SudokuDifficulty.medium.id && s.perfectGames > 0,
+        )
+        .isNotEmpty;
+    _hasZeroMistakeMediumWin =
+        mediumPerfectWins ||
+        await db.hasZeroMistakeWinForDifficulty(
+          scope,
+          SudokuDifficulty.medium.id,
+        );
 
     _entitlement = SubscriptionEntitlement(
       tier: _profile?.subscriptionTier ?? 'free',

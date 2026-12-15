@@ -61,7 +61,7 @@ class _DailyScreenState extends State<DailyScreen> {
         widget.controller.activeGame?.gameId == 'daily_$selectedKey';
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 48),
       children: [
         _MonthlyTrophyCard(
           monthDate: _displayedMonth,
@@ -383,7 +383,7 @@ class _MonthlyTrophyCard extends StatelessWidget {
 
     if (isComplete) {
       bgColor = nona.notesAccentContainer;
-      iconColor = nona.notesAccent;
+      iconColor = nona.notesAccentText;
       statusText = '¡Trofeo mensual desbloqueado!';
     } else if (isInProgress) {
       bgColor = scheme.primaryContainer;
@@ -431,7 +431,9 @@ class _MonthlyTrophyCard extends StatelessWidget {
                   Text(
                     statusText,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: isComplete ? nona.notesAccent : scheme.onSurfaceVariant,
+                      color: isComplete
+                          ? nona.notesAccentText
+                          : scheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: 8),

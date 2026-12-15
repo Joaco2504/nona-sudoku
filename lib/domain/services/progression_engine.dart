@@ -132,9 +132,20 @@ class ProgressionEngine {
     );
   }
 
-  /// Indica si la dificultad está desbloqueada para el nivel actual del jugador.
-  bool isDifficultyUnlocked(SudokuDifficulty difficulty, int playerLevel) {
-    return playerLevel >= difficulty.requiredLevel;
+  /// Indica si la dificultad está desbloqueada para el nivel actual del jugador
+  /// o por haber ganado al menos 1 partida sin errores en Medio (hasta Experto).
+  bool isDifficultyUnlocked(
+    SudokuDifficulty difficulty,
+    int playerLevel, {
+    bool hasZeroMistakeMediumWin = false,
+  }) {
+    if (playerLevel >= difficulty.requiredLevel) return true;
+    if (hasZeroMistakeMediumWin &&
+        (difficulty == SudokuDifficulty.hard ||
+            difficulty == SudokuDifficulty.expert)) {
+      return true;
+    }
+    return false;
   }
 
   /// Los desafíos diarios están habilitados desde Nivel 1.

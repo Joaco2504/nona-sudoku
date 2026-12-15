@@ -65,9 +65,9 @@ Toda la lógica de progresión vive también en Dart puro dentro de `domain/`, s
 - **Desbloqueo progresivo de dificultades por nivel del jugador:**
   - `Fácil`: Nivel `1`
   - `Medio`: Nivel `3`
-  - `Difícil`: Nivel `6`
-  - `Experto`: Nivel `10`
-  - `Maestro`: Nivel `15`
-  - `Extremo`: Nivel `20`
+  - `Difícil`: Nivel `6` (o ganar `1` partida sin errores en `Medio`)
+  - `Experto`: Nivel `10` (o ganar `1` partida sin errores en `Medio`)
+  - `Maestro`: Nivel `15` (exclusivo por nivel)
+  - `Extremo`: Nivel `20` (exclusivo por nivel)
   - **Desafíos diarios:** habilitados desde Nivel `1`.
 - **12 insignias oficiales (`badge_key`):** `first_win`, `daily_streak_7`, `monthly_trophy`, `hard_conqueror`, `expert_solver`, `extreme_master`, `flawless_first`, `flawless_10`, `pure_logic_notes`, `speed_easy`, `speed_medium`, `veteran_50`.

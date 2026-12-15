@@ -148,6 +148,41 @@ void main() {
         isFalse,
       );
       expect(engine.isDifficultyUnlocked(SudokuDifficulty.extreme, 20), isTrue);
+
+      // Ganar Medio sin errores desbloquea hasta Experto desde Nivel 1,
+      // manteniendo Maestro (Nv.15) y Extremo (Nv.20) bloqueados por nivel.
+      expect(
+        engine.isDifficultyUnlocked(
+          SudokuDifficulty.hard,
+          1,
+          hasZeroMistakeMediumWin: true,
+        ),
+        isTrue,
+      );
+      expect(
+        engine.isDifficultyUnlocked(
+          SudokuDifficulty.expert,
+          1,
+          hasZeroMistakeMediumWin: true,
+        ),
+        isTrue,
+      );
+      expect(
+        engine.isDifficultyUnlocked(
+          SudokuDifficulty.master,
+          1,
+          hasZeroMistakeMediumWin: true,
+        ),
+        isFalse,
+      );
+      expect(
+        engine.isDifficultyUnlocked(
+          SudokuDifficulty.extreme,
+          1,
+          hasZeroMistakeMediumWin: true,
+        ),
+        isFalse,
+      );
     });
 
     test('evalúa y desbloquea las 12 insignias oficiales', () {

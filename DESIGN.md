@@ -2,25 +2,28 @@
 name: Nona Sudoku
 description: Pizarra de Estudio — Sudoku vertical para Android en Material 3 con alto contraste sostenido, notas 3x3 legibles y cero interrupciones durante la partida.
 colors:
-  caliza-ground: "#F2F4F3"
-  caliza-container-low: "#E8ECEB"
-  caliza-container-high: "#DCE2E0"
+  caliza-ground: "#EFF2F1"
+  caliza-container-low: "#E4E9E7"
+  caliza-container-high: "#D3DCDA"
   caliza-ink: "#171E21"
   caliza-ink-muted: "#4B585E"
-  caliza-grid-hairline: "#C9D2D0"
+  caliza-grid-hairline: "#C6D0CE"
   caliza-grid-block: "#314147"
   pizarra-ground: "#111618"
-  pizarra-container-low: "#182023"
-  pizarra-container-high: "#222C30"
+  pizarra-container-low: "#192125"
+  pizarra-container-high: "#243035"
   pizarra-chalk: "#E8EFEF"
   pizarra-chalk-muted: "#9BA9AE"
   pizarra-grid-hairline: "#2E3B40"
   pizarra-grid-block: "#7D9299"
   indigo-petroleo: "#1F5E6B"
   indigo-petroleo-container: "#CBE6EC"
+  indigo-petroleo-selected: "#AAD6E0"
   indigo-petroleo-dark: "#68C3D4"
-  indigo-petroleo-container-dark: "#123C46"
+  indigo-petroleo-container-dark: "#133640"
+  indigo-petroleo-selected-dark: "#194D59"
   ocre-ambar: "#C47A16"
+  ocre-ambar-text: "#8F5608"
   ocre-ambar-container: "#FCE7C2"
   ocre-ambar-dark: "#F0B44C"
   ocre-ambar-container-dark: "#463110"
@@ -97,7 +100,7 @@ components:
     height: "56px"
   notes-toggle-active:
     backgroundColor: "{colors.ocre-ambar-container}"
-    textColor: "{colors.ocre-ambar}"
+    textColor: "{colors.ocre-ambar-text}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
     padding: "8px 16px"
@@ -114,7 +117,7 @@ components:
 ## Overview
 **Creative North Star: "Pizarra de Estudio"**
 
-Nona Sudoku está diseñada para sesiones largas y concentradas en teléfonos Android en orientación vertical fija, evitando la fatiga visual de los blancos puros quemados y la saturación de los negros OLED absolutos. El sistema visual toma su disciplina de una pizarra mineral de estudio: superficie **Caliza** en modo claro y **Pizarra Nocturna** en modo oscuro, con líneas estructurales nítidas de 1 dp y 2 dp y una jerarquía cromática estricta donde el color trabaja únicamente para orientar la lógica.
+Nona Sudoku está diseñada para sesiones largas y concentradas en teléfonos Android en orientación vertical fija, evitando la fatiga visual de los blancos puros quemados y la saturación de los negros OLED absolutos. El sistema visual toma su disciplina de una pizarra mineral de estudio: superficie **Caliza** en modo claro y **Pizarra Nocturna** en modo oscuro, con líneas estructurales nítidas de `0.75 dp` (internas) y `2 dp` (bloques 3×3), márgenes laterales del tablero de `12 dp` y una jerarquía cromática estricta donde el color trabaja únicamente para orientar la lógica.
 
 Se rechazan explícitamente los clones genéricos con adornos plásticos, sombras pesadas, gradientes decorativos, tipografías ornamentales sobre números y cualquier banner o distracción dentro del tablero activo. Cada pantalla obedece a Material 3 nativo para Android con áreas táctiles cómodas (`≥48×48 dp`) y lectura tabular sin saltos de ancho.
 
@@ -127,27 +130,27 @@ Se rechazan explícitamente los clones genéricos con adornos plásticos, sombra
 ## Colors
 La paleta sigue el esquema de roles Material 3 (`primary`, `tertiary`, `surface`, `surfaceContainer`, `outline`, `error`) adaptado a dos temas de primera clase: *Caliza* (claro) y *Pizarra Nocturna* (oscuro).
 
-### Primary
-- **Índigo-Petróleo Claro** (`#1F5E6B`): Acción principal, dígitos ingresados por el jugador, selección activa de celda en modo normal y pestaña seleccionada en `NavigationBar`.
-- **Contenedor Índigo-Petróleo Claro** (`#CBE6EC`): Tinte sutil para el cruce de foco en fila/columna/bloque (*Foco de Lente Lógica*) y resaltado de dígitos iguales.
-- **Índigo-Petróleo Oscuro** (`#68C3D4`): Equivalente de alta legibilidad sobre *Pizarra Nocturna* para dígitos de usuario, celda activa y acciones primarias.
-- **Contenedor Índigo-Petróleo Oscuro** (`#123C46`): Lavado suave del cruce de foco y resaltado de coincidencias en modo oscuro.
+### Primary (3 niveles de foco diferenciados)
+- **Índigo-Petróleo Claro** (`#1F5E6B`): Acción principal, dígitos ingresados por el jugador, borde de celda seleccionada y pestaña activa.
+- **Foco en 3 niveles (Claro):** cruce fila/columna/bloque suave (`#E5ECEA`), dígitos iguales en relleno intermedio (`#CDE3E9`) y celda seleccionada con mayor contraste (`#AAD6E0` + borde `2 dp` `#1F5E6B`).
+- **Índigo-Petróleo Oscuro** (`#68C3D4`): Equivalente de alta legibilidad sobre *Pizarra Nocturna* para dígitos de usuario, borde de celda activa y acciones primarias.
+- **Foco en 3 niveles (Oscuro):** cruce suave (`#192226`), dígitos iguales (`#133640`) y celda seleccionada elevada a `#194D59` (+ borde `2 dp` `#68C3D4`).
 
 ### Tertiary (Exclusivo para Notas, Pistas Educativas y Trofeos)
-- **Ocre-Ámbar Claro** (`#C47A16`): Borde del tablero/celda e indicador de botón cuando el **Modo Notas** está encendido, ícono de pista educativa y medalla/trofeo mensual.
+- **Ocre-Ámbar Claro / Texto Contraste** (`#C47A16` / `#8F5608`): Borde e íconos de **Modo Notas** (`#C47A16`), y texto de alta legibilidad `#8F5608` sobre `#FCE7C2` para insignias `ON/OFF`, píldora de notas, pistas educativas y trofeos en modo claro.
 - **Contenedor Ocre-Ámbar Claro** (`#FCE7C2`): Fondo de la píldora/botón activo de Notas y de la **Tarjeta de Lógica** inline de pista educativa.
 - **Ocre-Ámbar Oscuro** (`#F0B44C`): Equivalente ámbar de alto contraste en modo oscuro para Modo Notas, pistas y logros.
 - **Contenedor Ocre-Ámbar Oscuro** (`#463110`): Fondo cálido contenido para estado activo de Notas y tarjeta de pista educativa en modo oscuro.
 
 ### Neutral & Surfaces
-- **Caliza Base** (`#F2F4F3`): Fondo principal en modo claro; evita el deslumbramiento de `#FFFFFF`.
-- **Caliza Contenedor Bajo / Alto** (`#E8ECEB` / `#DCE2E0`): Superficie de teclas del teclado `5+4`, tarjetas de estadísticas, barra de navegación y tarjetas de inicio.
-- **Tinta Mineral / Tinta Atenuada** (`#171E21` / `#4B585E`): Números fijos del enunciado (*givens*), títulos y texto secundario en modo claro.
-- **Filete Interno / Bloque Claro** (`#C9D2D0` / `#314147`): Trazos de `1 dp` entre celdas y `2 dp` entre bloques 3×3.
+- **Caliza Base** (`#EFF2F1`): Fondo principal en modo claro; evita el deslumbramiento de `#FFFFFF`.
+- **Caliza Contenedor Bajo / Alto** (`#E4E9E7` / `#D3DCDA`): Superficie tonal definida para tarjetas, selector y teclado `5+4` sin necesidad de bordes grises repetidos.
+- **Tinta Mineral / Tinta Atenuada** (`#171E21` / `#4B585E`): Números fijos del enunciado (*givens*, `w700`), títulos y texto secundario en modo claro.
+- **Filete Interno / Bloque Claro** (`#C6D0CE` / `#314147`): Trazos de `0.75 dp` entre celdas y `2 dp` entre bloques 3×3.
 - **Pizarra Nocturna Base** (`#111618`): Fondo principal en modo oscuro sin halación.
-- **Pizarra Contenedor Bajo / Alto** (`#182023` / `#222C30`): Contenedores tonales, teclado `5+4`, tarjetas y hojas modales en oscuro.
+- **Pizarra Contenedor Bajo / Alto** (`#192125` / `#243035`): Contenedores tonales diferenciados para tarjetas, teclado `5+4` y hojas modales en oscuro.
 - **Tiza Mineral / Tiza Atenuada** (`#E8EFEF` / `#9BA9AE`): Números fijos del enunciado y etiquetas secundarias en modo oscuro.
-- **Filete Interno / Bloque Oscuro** (`#2E3B40` / `#7D9299`): Trazos de `1 dp` y `2 dp` en modo oscuro.
+- **Filete Interno / Bloque Oscuro** (`#2E3B40` / `#7D9299`): Trazos de `0.75 dp` y `2 dp` en modo oscuro.
 
 ### Semantic & Locked States
 - **Error Claro / Oscuro** (`#B9382C` / `#F28B82`) con contenedores (`#FADBD7` / `#4D1F1B`): Conflictos directos (duplicados) y errores contra la solución, siempre acompañados de marca visual o texto además del color.
@@ -168,22 +171,22 @@ La paleta sigue el esquema de roles Material 3 (`primary`, `tertiary`, `surface`
 - **Title** (`Roboto`, 600, `16 sp`, `1.35`): Títulos de tarjetas, categorías de configuración y barra superior.
 - **Body** (`Roboto`, 400, `14 sp`, `1.43`): Explicación de pistas educativas, guía de ayuda y descripciones de configuración.
 - **Label** (`Roboto`, 600, `12 sp`, `1.33`): Destinos de `NavigationBar`, píldoras de nivel requerido, estado `NOTAS` y etiquetas compactas.
-- **Board Digit** (`AtkinsonHyperlegible`, 700, `22 sp` escalable al tamaño de celda, `tnum`): Números fijos (`caliza-ink` / `pizarra-chalk`) y números colocados por el usuario (`indigo-petroleo` / `indigo-petroleo-dark`).
-- **Board Note 3×3** (`AtkinsonHyperlegible`, 700, `10 sp` proporcional a celda, `tnum`): Subgrilla fija de 3×3 posiciones dentro de cada celda vacía (`1–3` arriba, `4–6` medio, `7–9` abajo).
+- **Board Digit** (`AtkinsonHyperlegible`, `cellSize * 0.58`, `tnum`): Números fijos en `FontWeight.w700` (`caliza-ink` / `pizarra-chalk`) y números ingresados por el jugador en `FontWeight.w500` (`indigo-petroleo` / `indigo-petroleo-dark`).
+- **Board Note 3×3** (`AtkinsonHyperlegible`, `cellSize * 0.25`, `w700`, `tnum`): Subgrilla estricta 3×3 dentro de cada celda vacía (`1–3` arriba, `4–6` medio, `7–9` abajo) sin colisiones entre dígitos.
 
 ## Layout
 - **Orientación fija:** Vertical exclusiva (`DeviceOrientation.portraitUp`) con `edgeToEdge` respetando `SafeArea` (barra de estado, recortes de cámara y barra de gestos de Android).
 - **Shell de 4 pestañas (`Inicio`, `Desafíos`, `Perfil`, `Ayuda`) + `Configuración` superior:** `NavigationBar` inferior Material 3 visible en las 4 vistas raíz; desaparece por completo al entrar al tablero.
 - **Regla de banner en `Inicio`:** El slot reservado para banner (50–60 dp) vive anclado en la parte inferior de `Inicio` (encima de `NavigationBar`) y **desaparece al iniciar o continuar una partida**. Si la suscripción es `no_ads` o `premium`, el slot tampoco se renderiza en `Inicio`.
 - **Presupuesto del Tablero 9×9 (sin scroll en `360×800 dp`):**
-  1. Barra superior compacta (`48 dp`): Volver, título/dificultad, errores `x/3` (si está activo), cronómetro tabular, Pausa y Configuración.
-  2. Tablero cuadrado `9×9` con margen horizontal `12–16 dp` y trazo nítido.
-  3. Área contextual entre tablero y teclado: **Tarjeta de Lógica** inline al pedir pista educativa (sin tapar el tablero) o banda compacta de feedback de combo.
-  4. Barra de herramientas de 4 acciones (`≥48×48 dp`): **Deshacer**, **Borrar**, **Notas** (píldora con flip ámbar inequívoco), **Pista** (`1 gratis` o ícono bonificado).
-  5. Teclado numérico `1–9` en **2 filas (`5 + 4`)** con altura `56 dp`, espaciado `8 dp` y contador restante debajo de cada dígito.
+  1. Barra superior compacta (`48 dp`): Volver, título/dificultad, errores `x/3` (si está activo), cronómetro tabular y Pausa (Configuración y Reiniciar partida viven dentro del diálogo de Pausa).
+  2. Tablero cuadrado `9×9` con márgenes laterales de `12 dp`, divisores internos de `0.75 dp` y líneas de bloque de `2 dp`.
+  3. Área contextual entre tablero y teclado: **Tarjeta de Lógica** inline al pedir pista educativa o píldora interactiva `Entrada: Celda primero / Dígito primero` sincronizada con Configuración.
+  4. Barra de herramientas de 4 acciones (`≥48×48 dp`): **Deshacer**, **Borrar**, **Notas** (con insignia `ON/OFF` en ocre-ámbar `#8F5608` sobre `#FCE7C2`), **Pista** (badge `1` mientras quede la gratis, ícono de video cuando requiera bonificado).
+  5. Teclado numérico `1–9` en **2 filas (`5 + 4`)** con altura `≥52 dp`, espaciado `8 dp` y contador restante debajo de cada dígito.
 
 ## Elevation & Depth
-El sistema privilegia la **elevación tonal de Material 3** (capas `ground` -> `containerLow` -> `containerHigh`) sin sombras decorativas pesadas. Las tarjetas de dificultad, estadísticas y el teclado numérico se separan por contraste de tono y bordes de `1 dp` (`caliza-grid-hairline` / `pizarra-grid-hairline`) cuando se requiere delimitación. Solo las hojas inferiores modales (selector de nueva partida, resumen de victoria/derrota) usan elevación modal estándar de Material 3 (`3 dp`) con scrim semitransparente.
+El sistema privilegia la **elevación tonal de Material 3** (capas `ground` -> `containerLow` -> `containerHigh`) sin sombras decorativas pesadas ni bordes grises repetidos en todas las tarjetas. Solo se usan bordes cuando aportan semántica directa (celda seleccionada, Modo Notas activo, tarjetas de pista o teclado). Las hojas inferiores modales (selector de nueva partida, resumen de victoria/derrota) usan `containerHigh` y scrim semitransparente.
 
 ## Shapes
 - **Marco del tablero 9×9 (`4 px` / `4 dp`):** Esquinas contenidas para preservar la geometría ortogonal de filas, columnas y bloques.
@@ -193,12 +196,12 @@ El sistema privilegia la **elevación tonal de Material 3** (capas `ground` -> `
 - **Píldoras de estado (`999 px`):** Indicador activo de **Modo Notas**, badges de nivel requerido (`Nivel 6`) y chips de estado de cuenta.
 
 ## Components
-- **Tablero 9×9 y Foco de Lente Lógica:** Grilla cuadrada con divisores internos de `1 dp` y de bloque 3×3 de `2 dp`. La celda enfocada lleva borde sólido de `2 dp` (`indigo-petroleo` en modo normal, `ocre-ámbar` en Modo Notas); su fila, columna y bloque reciben lavado suave (`indigo-petroleo-container` al 35%), y los dígitos coincidentes en todo el tablero se destacan con un relleno tonal nítido. Al completar fila, columna, bloque o los 9 dígitos de un número se ejecuta una onda en cascada de `180 ms` en `success` (respetando la preferencia del sistema de reducir animaciones con tinte instantáneo).
-- **Subgrilla de Notas 3×3:** Cada celda vacía reserva 9 ranuras fijas (3×3). Los candidatos activos se muestran en `AtkinsonHyperlegible` bold `tnum` con alto contraste; en Modo Notas la tecla de un dígito ya presente como nota en la celda seleccionada muestra estado seleccionado en ámbar.
-- **Toggle Inequívoco de Modo Notas:** Botón con ícono de lápiz + etiqueta `Notas` + chip `ON/OFF`. Al activarse cambia su fondo a `ocre-ámbar-container`, su contenido a `ocre-ámbar` y tiñe el borde de foco del tablero y las teclas numéricas al espectro ámbar.
-- **Tarjeta de Lógica Inline (Pista Educativa):** Aparece justo debajo del tablero (reemplazando temporalmente la banda de herramientas o como panel compacto sin cubrir el 9×9) mostrando el nombre de la técnica (p. ej. *Candidato único oculto en bloque*) y la explicación en español mientras las celdas de soporte se iluminan en ámbar.
-- **Teclado Numérico `5+4` con Contador Restante:** Fila superior `1–5`, fila inferior `6–9` centrada; cada botón mide al menos `48×56 dp`, muestra el dígito en `AtkinsonHyperlegible` y debajo el número restante (`0–9`). Cuando un dígito llega a `0` restantes, el botón se atenúa suavemente y queda inactivo para evitar errores innecesarios.
-- **Selector de Dificultad (Desbloqueado vs Bloqueado):** Lista vertical de 6 tarjetas (`Fácil` Nv.1, `Medio` Nv.3, `Difícil` Nv.6, `Experto` Nv.10, `Maestro` Nv.15, `Extremo` Nv.20). Las desbloqueadas muestran rango de pistas/EXP base y flecha de inicio; las bloqueadas usan `locked-surface`, texto en `locked-content`, ícono de candado y píldora `Nivel X` sin disparar partida al tocarse (muestran feedback breve indicando cuánta EXP falta).
+- **Tablero 9×9, Foco en 3 Niveles y Animaciones Recalibradas:** Grilla cuadrada con divisores internos de `0.75 dp` y de bloque 3×3 de `2 dp`. Foco en 3 niveles diferenciados (`220 ms`, `Curves.easeOutCubic`): lavado suave en fila/columna/bloque, relleno intermedio en dígitos iguales y mayor contraste en la celda seleccionada (`#AAD6E0` en claro, `#194D59` en oscuro + borde sólido `2 dp`). Duplicados directos resaltan ambas celdas en conflicto; errores lógicos contra la solución (sin duplicado) muestran un marcador sutil en la esquina superior derecha. Sacudida de error de `380 ms` con 3 oscilaciones amortiguadas; onda escalonada de combo de `550 ms` (`45 ms` de retardo por celda con destello de escala + color); y victoria con `650 ms` de espera sobre el tablero completo antes de mostrar el resumen (saltable al tocar y respetando `disableAnimations`).
+- **Subgrilla de Notas 3×3:** Cada celda vacía reserva 9 ranuras fijas (3×3 estrictas sin colisiones). Los candidatos activos se muestran en `AtkinsonHyperlegible` bold `tnum` (`cellSize * 0.25`).
+- **Toggle Inequívoco de Modo Notas:** Botón con ícono de lápiz + `Notas` + insignia explícita `ON`/`OFF` en ocre-ámbar (texto `#8F5608` en claro).
+- **Tarjeta de Lógica Inline (Pista Educativa):** Aparece justo debajo del tablero mostrando técnica y explicación en español mientras las celdas de soporte se iluminan en ámbar. En barra, Pista muestra badge `1` mientras queda la gratis y cambia a ícono de video cuando requiere bonificado.
+- **Teclado Numérico `5+4` con Contador Restante:** Fila superior `1–5`, fila inferior `6–9` centrada; cada botón mide al menos `48×52 dp`, muestra el dígito en `AtkinsonHyperlegible` y debajo el número restante (`0–9`).
+- **Selector de Dificultad (Desbloqueado vs Bloqueado):** Cabecera con barra de progreso al siguiente nivel y lista de 6 tarjetas mostrando siempre la EXP base (incluso bloqueadas). Mantiene desbloqueo por nivel (`Medio` 3, `Difícil` 6, `Experto` 10, `Maestro` 15, `Extremo` 20), y permite desbloquear hasta `Experto` si se gana 1 partida sin errores en `Medio` (`Maestro` Nv.15 y `Extremo` Nv.20 quedan ligados al nivel).
 - **Trofeo Mensual y Calendario (Desafíos Diarios):** Tarjeta superior con trofeo geométrico en 3 estados (pendiente / en progreso / completado dorado) y progreso `X / D días`; debajo, calendario mensual con estado de cada fecha y acceso directo al desafío del día.
 - **Perfil (Cuenta, Nivel/EXP, Estadísticas e Insignias):** Tarjeta superior de cuenta (`Invitado local` con botones de vincular Google/correo, o cuenta conectada con estado de sincronización), barra de EXP (`200 + 70*(L-1)`), tabla `tabular-nums` por las 6 dificultades y grilla de las **12 insignias** en 3 estados visuales.
 - **Configuración en 3 Categorías:** Listado Material 3 agrupado bajo encabezados claros: `Visual y audio`, `Asistencia en tablero` y `Reglas y notas` (incluyendo el selector *Celda primero* vs *Dígito primero*).

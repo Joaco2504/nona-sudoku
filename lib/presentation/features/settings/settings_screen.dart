@@ -24,7 +24,7 @@ class SettingsScreen extends StatelessWidget {
 
           return SafeArea(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
                 const _SectionHeader(title: 'Visual y audio'),
                 const SizedBox(height: 8),
@@ -264,8 +264,8 @@ class SettingsScreen extends StatelessWidget {
                         title: const Text('Datos locales y privacidad'),
                         subtitle: Text(
                           controller.account.isAuthenticated
-                              ? 'Progreso local separado por usuario y respaldado en Supabase (v${controller.appVersion}).'
-                              : 'Modo invitado 100% local en el teléfono sin crear usuario remoto (v${controller.appVersion}).',
+                              ? 'Juego 100% offline con progreso separado por usuario y respaldado en Supabase (v${controller.appVersion}).'
+                              : 'Juego 100% offline en modo invitado local en el teléfono sin crear usuario remoto (v${controller.appVersion}).',
                         ),
                       ),
                     ],

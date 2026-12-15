@@ -24,6 +24,9 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> {
   GameViewModel? _viewModel;
+  Timer? _victoryRevealTimer;
+  bool _victorySheetVisible = false;
+  GameStatus? _lastObservedStatus;
 
   @override
   void initState() {
@@ -34,15 +37,64 @@ class _GameScreenState extends State<GameScreen> {
   void _initViewModel() {
     final active = widget.controller.activeGame;
     if (active == null) return;
-    _viewModel = GameViewModel(
-      controller: widget.controller,
-      gameId: active.gameId,
-      initialState: active.state,
+    _bindViewModel(
+      GameViewModel(
+        controller: widget.controller,
+        gameId: active.gameId,
+        initialState: active.state,
+      ),
     );
+  }
+
+  void _bindViewModel(GameViewModel vm) {
+    _victoryRevealTimer?.cancel();
+    _viewModel?.removeListener(_onViewModelChanged);
+    _viewModel?.dispose();
+    _viewModel = vm;
+    _victorySheetVisible = vm.state.status == GameStatus.won;
+    _lastObservedStatus = vm.state.status;
+    vm.addListener(_onViewModelChanged);
+  }
+
+  void _onViewModelChanged() {
+    final vm = _viewModel;
+    if (vm == null || !mounted) return;
+    final status = vm.state.status;
+
+    if (status == GameStatus.won && _lastObservedStatus != GameStatus.won) {
+      _lastObservedStatus = status;
+      _victoryRevealTimer?.cancel();
+      if (MediaQuery.disableAnimationsOf(context)) {
+        setState(() => _victorySheetVisible = true);
+      } else {
+        setState(() => _victorySheetVisible = false);
+        _victoryRevealTimer = Timer(const Duration(milliseconds: 650), () {
+          if (mounted) {
+            setState(() => _victorySheetVisible = true);
+          }
+        });
+      }
+    } else if (status != GameStatus.won && _lastObservedStatus == GameStatus.won) {
+      _lastObservedStatus = status;
+      _victoryRevealTimer?.cancel();
+      if (_victorySheetVisible) {
+        setState(() => _victorySheetVisible = false);
+      }
+    } else {
+      _lastObservedStatus = status;
+    }
+  }
+
+  void _skipVictoryWait() {
+    if (_victorySheetVisible) return;
+    _victoryRevealTimer?.cancel();
+    setState(() => _victorySheetVisible = true);
   }
 
   @override
   void dispose() {
+    _victoryRevealTimer?.cancel();
+    _viewModel?.removeListener(_onViewModelChanged);
     _viewModel?.dispose();
     super.dispose();
   }
@@ -65,7 +117,7 @@ class _GameScreenState extends State<GameScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
+        if (didPop || vm.isPaused) return;
         await vm.saveBeforeExit();
         if (context.mounted) {
           context.go('/home');
@@ -90,18 +142,20 @@ class _GameScreenState extends State<GameScreen> {
                     padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
                     child: Column(
                       children: [
-                        // Barra superior compacta (48 dp)
+                        // Barra superior compacta (48 dp) sin Configuración para despejar el header
                         SizedBox(
                           height: 48,
                           child: Row(
                             children: [
                               IconButton(
-                                onPressed: () async {
-                                  await vm.saveBeforeExit();
-                                  if (context.mounted) {
-                                    context.go('/home');
-                                  }
-                                },
+                                onPressed: vm.isPaused
+                                    ? null
+                                    : () async {
+                                        await vm.saveBeforeExit();
+                                        if (context.mounted) {
+                                          context.go('/home');
+                                        }
+                                      },
                                 icon: const Icon(Icons.arrow_back_rounded),
                                 tooltip: 'Volver',
                               ),
@@ -154,11 +208,6 @@ class _GameScreenState extends State<GameScreen> {
                                 ),
                                 tooltip: vm.isPaused ? 'Reanudar' : 'Pausar',
                               ),
-                              IconButton(
-                                onPressed: () => context.push('/settings'),
-                                icon: const Icon(Icons.settings_outlined),
-                                tooltip: 'Configuración',
-                              ),
                             ],
                           ),
                         ),
@@ -186,7 +235,7 @@ class _GameScreenState extends State<GameScreen> {
                           ),
                         ),
                         const SizedBox(height: 8),
-                        // Tarjeta inline de pista educativa o indicador inequívoco de Modo Notas
+                        // Tarjeta inline de pista educativa o píldora interactiva de modo de entrada / Notas
                         _InlineContextStrip(
                           vm: vm,
                           nona: nona,
@@ -195,6 +244,7 @@ class _GameScreenState extends State<GameScreen> {
                         // Barra de herramientas (4 acciones >=48 dp)
                         _ToolbarRow(
                           vm: vm,
+                          isAdFree: widget.controller.isAdFree,
                           onHintTap: () => _handleHintTap(context, vm),
                         ),
                         const SizedBox(height: 8),
@@ -213,12 +263,22 @@ class _GameScreenState extends State<GameScreen> {
                 if (vm.isPaused)
                   _PauseOverlay(
                     onResume: vm.togglePause,
+                    onOpenSettings: () => context.push('/settings'),
+                    onRestart: () => _confirmRestart(context, vm),
                     onExit: () async {
                       await vm.saveBeforeExit();
                       if (context.mounted) context.go('/home');
                     },
                   ),
-                if (state.status == GameStatus.won)
+                if (state.status == GameStatus.won && !_victorySheetVisible)
+                  Positioned.fill(
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: _skipVictoryWait,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                if (state.status == GameStatus.won && _victorySheetVisible)
                   VictoryOverlayWidget(
                     difficulty: state.difficulty,
                     elapsedSeconds: state.elapsedSeconds,
@@ -230,12 +290,13 @@ class _GameScreenState extends State<GameScreen> {
                         state.difficulty,
                       );
                       if (!mounted) return;
-                      vm.dispose();
                       setState(() {
-                        _viewModel = GameViewModel(
-                          controller: widget.controller,
-                          gameId: next.gameId,
-                          initialState: next.state,
+                        _bindViewModel(
+                          GameViewModel(
+                            controller: widget.controller,
+                            gameId: next.gameId,
+                            initialState: next.state,
+                          ),
                         );
                       });
                     },
@@ -247,12 +308,13 @@ class _GameScreenState extends State<GameScreen> {
                         state.difficulty,
                       );
                       if (!mounted) return;
-                      vm.dispose();
                       setState(() {
-                        _viewModel = GameViewModel(
-                          controller: widget.controller,
-                          gameId: next.gameId,
-                          initialState: next.state,
+                        _bindViewModel(
+                          GameViewModel(
+                            controller: widget.controller,
+                            gameId: next.gameId,
+                            initialState: next.state,
+                          ),
                         );
                       });
                     },
@@ -264,6 +326,32 @@ class _GameScreenState extends State<GameScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _confirmRestart(BuildContext context, GameViewModel vm) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Reiniciar partida'),
+        content: const Text(
+          'Se perderá el progreso actual de este tablero y el cronómetro volverá a cero. ¿Querés reiniciar?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Reiniciar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && mounted) {
+      await vm.restartGame();
+    }
   }
 
   Future<void> _handleHintTap(BuildContext context, GameViewModel vm) async {
@@ -291,7 +379,7 @@ class _GameScreenState extends State<GameScreen> {
           ),
           FilledButton.icon(
             onPressed: () => Navigator.of(ctx).pop(true),
-            icon: const Icon(Icons.play_circle_outline_rounded),
+            icon: const Icon(Icons.ondemand_video_rounded),
             label: const Text('Ver anuncio'),
           ),
         ],
@@ -325,7 +413,7 @@ class _InlineContextStrip extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.lightbulb_rounded, size: 18, color: nona.notesAccent),
+            Icon(Icons.lightbulb_rounded, size: 18, color: nona.notesAccentText),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -334,7 +422,7 @@ class _InlineContextStrip extends StatelessWidget {
                   Text(
                     hint.titleEs,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: nona.notesAccent,
+                      color: nona.notesAccentText,
                     ),
                   ),
                   Text(
@@ -350,7 +438,7 @@ class _InlineContextStrip extends StatelessWidget {
             ),
             IconButton(
               onPressed: vm.clearActiveHint,
-              icon: Icon(Icons.close, size: 18, color: nona.notesAccent),
+              icon: Icon(Icons.close, size: 18, color: nona.notesAccentText),
               visualDensity: VisualDensity.compact,
               tooltip: 'Cerrar pista',
             ),
@@ -362,54 +450,77 @@ class _InlineContextStrip extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
 
-    return AnimatedContainer(
-      duration: disableAnimations
-          ? Duration.zero
-          : const Duration(milliseconds: 160),
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: vm.notesMode
-            ? nona.notesAccentContainer
-            : scheme.surfaceContainerLow,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: vm.notesMode ? nona.notesAccent : scheme.outlineVariant,
-        ),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            vm.notesMode ? Icons.edit_note_rounded : Icons.edit_outlined,
-            size: 16,
-            color: vm.notesMode ? nona.notesAccent : scheme.onSurfaceVariant,
+        onTap: vm.notesMode ? null : vm.toggleInputMode,
+        child: AnimatedContainer(
+          duration: disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: vm.notesMode
+                ? nona.notesAccentContainer
+                : scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(999),
+            border: vm.notesMode ? Border.all(color: nona.notesAccent) : null,
           ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              vm.notesMode
-                  ? 'MODO NOTAS ACTIVO · Anotando candidatos 3x3'
-                  : (vm.preferences.isDigitFirst
-                      ? 'Entrada: Dígito primero'
-                      : 'Entrada: Celda primero'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: vm.notesMode ? nona.notesAccent : scheme.onSurfaceVariant,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                vm.notesMode ? Icons.edit_note_rounded : Icons.touch_app_outlined,
+                size: 16,
+                color: vm.notesMode
+                    ? nona.notesAccentText
+                    : scheme.primary,
               ),
-            ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  vm.notesMode
+                      ? 'MODO NOTAS ACTIVO · Anotando candidatos 3x3'
+                      : (vm.preferences.isDigitFirst
+                          ? 'Entrada: Dígito primero'
+                          : 'Entrada: Celda primero'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: vm.notesMode
+                        ? nona.notesAccentText
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+              if (!vm.notesMode) ...[
+                const SizedBox(width: 6),
+                Icon(
+                  Icons.swap_horiz_rounded,
+                  size: 16,
+                  color: scheme.primary,
+                ),
+              ],
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
 class _ToolbarRow extends StatelessWidget {
-  const _ToolbarRow({required this.vm, required this.onHintTap});
+  const _ToolbarRow({
+    required this.vm,
+    required this.isAdFree,
+    required this.onHintTap,
+  });
 
   final GameViewModel vm;
+  final bool isAdFree;
   final VoidCallback onHintTap;
 
   @override
@@ -441,10 +552,15 @@ class _ToolbarRow extends StatelessWidget {
         Expanded(
           child: _ToolbarActionButton(
             icon: Icons.edit_note_rounded,
-            label: vm.notesMode ? 'Notas ON' : 'Notas',
+            label: 'Notas',
+            badgeText: vm.notesMode ? 'ON' : 'OFF',
+            badgeBg: nona.notesAccentContainer,
+            badgeFg: nona.notesAccentText,
+            badgeBorderColor: nona.notesAccent.withValues(alpha: 0.6),
             active: vm.notesMode,
             activeFill: nona.notesAccentContainer,
-            activeForeground: nona.notesAccent,
+            activeForeground: nona.notesAccentText,
+            activeBorderColor: nona.notesAccent,
             onTap: vm.toggleNotesMode,
           ),
         ),
@@ -453,8 +569,13 @@ class _ToolbarRow extends StatelessWidget {
           child: _ToolbarActionButton(
             icon: freeHint
                 ? Icons.lightbulb_outline_rounded
-                : Icons.ondemand_video_outlined,
-            label: freeHint ? 'Pista (1)' : 'Pista +',
+                : (isAdFree
+                    ? Icons.lightbulb_outline_rounded
+                    : Icons.ondemand_video_rounded),
+            label: 'Pista',
+            badgeText: freeHint ? '1' : null,
+            badgeBg: scheme.primaryContainer,
+            badgeFg: scheme.primary,
             active: freeHint,
             activeFill: scheme.primaryContainer,
             activeForeground: scheme.primary,
@@ -475,6 +596,11 @@ class _ToolbarActionButton extends StatelessWidget {
     this.active = false,
     this.activeFill,
     this.activeForeground,
+    this.activeBorderColor,
+    this.badgeText,
+    this.badgeBg,
+    this.badgeFg,
+    this.badgeBorderColor,
   });
 
   final IconData icon;
@@ -484,6 +610,11 @@ class _ToolbarActionButton extends StatelessWidget {
   final bool active;
   final Color? activeFill;
   final Color? activeForeground;
+  final Color? activeBorderColor;
+  final String? badgeText;
+  final Color? badgeBg;
+  final Color? badgeFg;
+  final Color? badgeBorderColor;
 
   @override
   Widget build(BuildContext context) {
@@ -497,7 +628,7 @@ class _ToolbarActionButton extends StatelessWidget {
         : scheme.surfaceContainerLow;
 
     return SizedBox(
-      height: 48,
+      height: 52,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -506,22 +637,53 @@ class _ToolbarActionButton extends StatelessWidget {
           child: AnimatedContainer(
             duration: disableAnimations
                 ? Duration.zero
-                : const Duration(milliseconds: 140),
+                : const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: active
-                    ? (activeForeground ?? scheme.primary)
-                    : scheme.outlineVariant,
-                width: active ? 1.5 : 1,
-              ),
+              border: active
+                  ? Border.all(
+                      color: activeBorderColor ?? activeForeground ?? scheme.primary,
+                      width: 1.5,
+                    )
+                  : null,
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 19, color: fg),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(icon, size: 18, color: fg),
+                    if (badgeText != null) ...[
+                      const SizedBox(width: 4),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeBg ?? scheme.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(999),
+                          border: badgeBorderColor != null
+                              ? Border.all(color: badgeBorderColor!, width: 0.8)
+                              : null,
+                        ),
+                        child: Text(
+                          badgeText!,
+                          style: NonaTypography.tabularData(
+                            color: badgeFg ?? fg,
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
                 const SizedBox(height: 2),
                 Text(
                   label,
@@ -542,9 +704,16 @@ class _ToolbarActionButton extends StatelessWidget {
 }
 
 class _PauseOverlay extends StatelessWidget {
-  const _PauseOverlay({required this.onResume, required this.onExit});
+  const _PauseOverlay({
+    required this.onResume,
+    required this.onOpenSettings,
+    required this.onRestart,
+    required this.onExit,
+  });
 
   final VoidCallback onResume;
+  final VoidCallback onOpenSettings;
+  final VoidCallback onRestart;
   final VoidCallback onExit;
 
   @override
@@ -556,6 +725,10 @@ class _PauseOverlay extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Card(
+            color: scheme.surfaceContainerHigh,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
@@ -575,13 +748,26 @@ class _PauseOverlay extends StatelessWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  FilledButton(
+                  const SizedBox(height: 20),
+                  FilledButton.icon(
                     onPressed: onResume,
-                    child: const Text('Reanudar'),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: const Text('Reanudar'),
                   ),
                   const SizedBox(height: 8),
-                  OutlinedButton(
+                  FilledButton.tonalIcon(
+                    onPressed: onOpenSettings,
+                    icon: const Icon(Icons.settings_outlined),
+                    label: const Text('Configuración'),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: onRestart,
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Reiniciar partida'),
+                  ),
+                  const SizedBox(height: 6),
+                  TextButton(
                     onPressed: onExit,
                     child: const Text('Guardar y salir'),
                   ),

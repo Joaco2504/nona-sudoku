@@ -13,7 +13,7 @@ class HelpScreen extends StatelessWidget {
     final nona = Theme.of(context).extension<NonaColors>()!;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 48),
       children: [
         _HelpCard(
           icon: Icons.grid_on_rounded,
@@ -44,7 +44,7 @@ class HelpScreen extends StatelessWidget {
           accent: nona.success,
           title: 'Combos, EXP y dificultades',
           body:
-              'Cerrar una fila, columna, bloque o los 9 dígitos de un número dispara un pulso visual. Ganar partidas, mantener racha de conexión y resolver desafíos diarios suma EXP para subir de nivel y desbloquear Medio (Nv.3), Difícil (Nv.6), Experto (Nv.10), Maestro (Nv.15) y Extremo (Nv.20).',
+              'Cerrar una fila, columna, bloque o los 9 dígitos de un número dispara un pulso visual. Ganar partidas, mantener racha de conexión y resolver desafíos diarios suma EXP para subir de nivel y desbloquear Medio (Nv.3), Difícil (Nv.6), Experto (Nv.10), Maestro (Nv.15) y Extremo (Nv.20). También podés desbloquear hasta Experto ganando 1 partida sin errores en Medio.',
         ),
         const SizedBox(height: 12),
         _HelpCard(

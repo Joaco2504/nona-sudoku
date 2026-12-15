@@ -37,7 +37,7 @@ class _VictoryOverlayWidgetState extends State<VictoryOverlayWidget>
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
+      duration: const Duration(milliseconds: 220),
     );
   }
 
@@ -135,7 +135,6 @@ class _VictoryOverlayWidgetState extends State<VictoryOverlayWidget>
                           decoration: BoxDecoration(
                             color: scheme.surfaceContainerLow,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: scheme.outlineVariant),
                           ),
                           child: Column(
                             children: [
@@ -182,7 +181,7 @@ class _VictoryOverlayWidgetState extends State<VictoryOverlayWidget>
                           'Insignias nuevas: ${unlocked.map((b) => b.titleEs).join(', ')}',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(color: nona.notesAccent),
+                              ?.copyWith(color: nona.notesAccentText),
                         ),
                       ],
                       const SizedBox(height: 18),

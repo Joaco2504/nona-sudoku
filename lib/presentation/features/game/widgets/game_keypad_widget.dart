@@ -110,8 +110,10 @@ class _KeypadKey extends StatelessWidget {
       bgColor = isLocked
           ? nona.notesAccentContainer
           : scheme.surfaceContainerLow;
-      fgColor = nona.notesAccent;
-      borderColor = isLocked ? nona.notesAccent : nona.notesAccent.withValues(alpha: 0.45);
+      fgColor = nona.notesAccentText;
+      borderColor = isLocked
+          ? nona.notesAccent
+          : nona.notesAccent.withValues(alpha: 0.45);
     } else if (isLocked) {
       bgColor = scheme.primaryContainer;
       fgColor = scheme.primary;
@@ -119,7 +121,7 @@ class _KeypadKey extends StatelessWidget {
     } else {
       bgColor = scheme.surfaceContainerLow;
       fgColor = scheme.onSurface;
-      borderColor = scheme.outlineVariant;
+      borderColor = Colors.transparent;
     }
 
     return SizedBox(
@@ -133,14 +135,17 @@ class _KeypadKey extends StatelessWidget {
           child: AnimatedContainer(
             duration: disableAnimations
                 ? Duration.zero
-                : const Duration(milliseconds: 140),
+                : const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: borderColor,
-                width: isLocked ? 2 : 1,
-              ),
+              border: borderColor == Colors.transparent
+                  ? null
+                  : Border.all(
+                      color: borderColor,
+                      width: isLocked ? 2 : 1,
+                    ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
